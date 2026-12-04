@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Nothing is uninstalled (white-label modules depend on POS): entry points are only hidden. -->
+    <record id="point_of_sale.menu_point_root" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="sale.menu_product_combos" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="spreadsheet_dashboard_pos_hr.spreadsheet_dashboard_pos" model="spreadsheet.dashboard"><field name="is_published" eval="False"/></record>
+    <record id="spreadsheet_dashboard_pos_restaurant.spreadsheet_dashboard_pos_restaurant" model="spreadsheet.dashboard"><field name="is_published" eval="False"/></record>
+</odoo>

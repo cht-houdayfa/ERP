@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_grb_ai" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.grb.ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='contacts_settings']" position="before">
+                <block title="Assistant IA" name="grb_ai_container">
+                    <setting id="grb_ai_setting" string="Assistant de rédaction IA"
+                             help="Bouton « IA » dans les e-mails et l'éditeur. Il n'apparaît qu'après saisie d'une clé API (API compatible OpenAI). Les textes saisis sont envoyés au fournisseur choisi.">
+                        <field name="grb_ai_enabled"/>
+                        <div class="content-group mt-2" invisible="not grb_ai_enabled">
+                            <div class="row mt-1"><label for="grb_ai_api_key" class="col-lg-3 o_light_label"/><field name="grb_ai_api_key" password="True" placeholder="•••••• (laisser vide pour conserver la clé enregistrée)" required="grb_ai_enabled and not grb_ai_key_set"/><field name="grb_ai_key_set" invisible="1"/></div>
+                            <div class="row mt-1"><label for="grb_ai_base_url" class="col-lg-3 o_light_label"/><field name="grb_ai_base_url"/></div>
+                            <div class="row mt-1"><label for="grb_ai_model" class="col-lg-3 o_light_label"/><field name="grb_ai_model"/></div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

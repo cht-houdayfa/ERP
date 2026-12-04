@@ -8,7 +8,7 @@
 
 Notre ERP s'adresse aux dirigeants de PME et d'entreprises de plus grande taille au Maroc, **tous secteurs confondus** : distribution, négoce, services, industrie légère, etc. Il convient aux structures qui veulent sortir des fichiers Excel et des outils dispersés, et suivre au même endroit leurs clients, leurs fournisseurs, leur stock et leur facturation.
 
-La plateforme repose sur **Odoo 18**, un logiciel de gestion reconnu, que nous proposons en **marque blanche** : votre nom, votre logo, vos couleurs. Elle est hébergée et accessible en **HTTPS**.
+La plateforme est personnalisée à votre image : votre nom, votre logo, vos couleurs. Elle est hébergée et accessible en **HTTPS**.
 
 ---
 
@@ -140,7 +140,7 @@ Pour être transparents, voici ce que la démonstration **ne couvre pas** ou n'a
 
 **نظام ERP لإدارة المؤسسات المغربية**
 
-نقدّم نظام تخطيط موارد المؤسسة (ERP) مبنيًا على Odoo 18 ومعروضًا بعلامتكم الخاصة (اسم الشركة والشعار والألوان)، ومستضافًا عبر اتصال آمن HTTPS.
+نقدّم نظام تخطيط موارد المؤسسة (ERP) معروضًا بعلامتكم الخاصة (اسم الشركة والشعار والألوان)، ومستضافًا عبر اتصال آمن HTTPS.
 يغطي النظام المبيعات والمشتريات والمخزون والفوترة والمحاسبة (مع المخطط المحاسبي المغربي والدرهم)، إضافة إلى إدارة العلاقات مع الزبناء والموظفين وأسطول السيارات والتقويم ولوحات القيادة.
 تم اختبار دورة البيع (من عرض السعر إلى الدفع) ودورة الشراء (من طلب الأسعار إلى الدفع).
 الواجهة متوفرة بالفرنسية والعربية (من اليمين إلى اليسار) وتعمل على الحاسوب والهاتف.

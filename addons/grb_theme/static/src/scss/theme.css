@@ -1,0 +1,510 @@
+/* ==========================================================================
+   GRB BRAND SKIN for Odoo 18 backend  (v1)
+   One input drives everything:  --grb-primary   (res.company.primary_color)
+   Optional inputs:              --grb-secondary-in, --grb-on-primary-js
+   The JS (or a QWeb <style> in web.assets/webclient layout) should set, on :root:
+       --grb-primary: #xxxxxx;            (required)
+       --grb-secondary-in: #xxxxxx;       (optional)
+       --grb-on-primary-js: #fff | #111;  (optional, WCAG-computed; CSS has an auto fallback)
+   Requires: relative colour syntax + color-mix (Chrome/Edge 119+, Safari 16.4+/18, Firefox 128+).
+   All spacing / radii use logical properties => RTL safe (Arabic).
+   !important is used only where Bootstrap/FullCalendar/Odoo themselves use it (.badge.text-bg-*, notification bars, ribbon, calendar today, reduced-motion).
+   ========================================================================== */
+
+/* ---------- 1. TOKENS ----------------------------------------------------- */
+:root {
+  /* INPUT (default = demo tenant; the only brand value in this file) */
+  --grb-primary: #1f6b3a;
+
+  /* Brand scale (OKLCH relative colours: lightness shifts keep the hue) */
+  --grb-primary-hover:  oklch(from var(--grb-primary) calc(l - .06) c h);
+  --grb-primary-active: oklch(from var(--grb-primary) calc(l - .11) c h);
+  --grb-primary-deep:   oklch(from var(--grb-primary) calc(l - .20) calc(c * .9) h);  /* navbar gradient end */
+  --grb-primary-soft:   oklch(from var(--grb-primary) .965 calc(min(c, .15) * .25) h); /* tinted bg */
+  --grb-primary-soft-2: oklch(from var(--grb-primary) .93  calc(min(c, .15) * .35) h); /* hover tint */
+  --grb-primary-border: oklch(from var(--grb-primary) .86  calc(min(c, .15) * .45) h);
+  --grb-primary-ring:   color-mix(in oklab, var(--grb-primary) 32%, transparent);
+  /* Brand colour usable AS TEXT on white (forces L<=0.50 => >=6:1 on #fff).
+     Needed for amber/yellow/light brands whose raw colour is unreadable as text. */
+  --grb-primary-text:   oklch(from var(--grb-primary) min(l, .50) c h);
+
+  /* Text on primary. CSS-only auto fallback (white if L<0.57 else near-black),
+     overridden by --grb-on-primary-js when the JS computed it with the WCAG formula. */
+  --grb-on-primary-auto: oklch(from var(--grb-primary) clamp(.16, (.57 - l) * 1000, 1) 0 0);
+  --grb-on-primary: var(--grb-on-primary-js, var(--grb-on-primary-auto));
+  --grb-on-primary-muted: color-mix(in oklab, var(--grb-on-primary) 78%, transparent);
+  --grb-on-primary-hover-bg: color-mix(in oklab, var(--grb-on-primary) 14%, transparent);
+  --grb-on-primary-active-bg: color-mix(in oklab, var(--grb-on-primary) 24%, transparent);
+
+  /* Optional secondary / accent: given colour, else hue-rotated primary */
+  --grb-secondary: var(--grb-secondary-in, oklch(from var(--grb-primary) .62 calc(min(c, .16)) calc(h + 38)));
+  --grb-secondary-soft: color-mix(in oklab, var(--grb-secondary) 12%, white);
+
+  /* Brand-tinted neutrals (hue from primary, chroma ~0.005 => "slightly warm/cool") */
+  --grb-n-0:   #fff;
+  --grb-n-25:  oklch(from var(--grb-primary) .985 .004 h);  /* app/page background */
+  --grb-n-50:  oklch(from var(--grb-primary) .972 .005 h);  /* table header, zebra */
+  --grb-n-100: oklch(from var(--grb-primary) .950 .006 h);
+  --grb-n-200: oklch(from var(--grb-primary) .915 .007 h);  /* hairlines */
+  --grb-n-300: oklch(from var(--grb-primary) .865 .008 h);  /* input borders */
+  --grb-n-400: oklch(from var(--grb-primary) .720 .010 h);
+  --grb-n-500: oklch(from var(--grb-primary) .550 .012 h);  /* muted text (4.8:1) */
+  --grb-n-600: oklch(from var(--grb-primary) .450 .012 h);  /* secondary text */
+  --grb-n-800: oklch(from var(--grb-primary) .290 .012 h);
+  --grb-n-900: oklch(from var(--grb-primary) .215 .012 h);  /* body text (14:1) */
+
+  /* Semantic: fixed hues (NOT brand hex), so they stay meaningful for every brand */
+  --grb-success: oklch(.56 .15 150);  --grb-success-bg: oklch(.955 .045 150);  --grb-success-fg: oklch(.40 .11 150);
+  --grb-warning: oklch(.72 .15 75);   --grb-warning-bg: oklch(.96  .06 85);    --grb-warning-fg: oklch(.44 .10 65);
+  --grb-danger:  oklch(.57 .20 25);   --grb-danger-bg:  oklch(.95  .035 25);   --grb-danger-fg:  oklch(.44 .16 25);
+  --grb-info:    oklch(.60 .13 235);  --grb-info-bg:    oklch(.955 .035 235);  --grb-info-fg:    oklch(.42 .10 235);
+
+  /* Shape, elevation, spacing */
+  --grb-r-xs: 4px; --grb-r-sm: 6px; --grb-r-md: 10px; --grb-r-lg: 14px; --grb-r-pill: 999px;
+  --grb-shadow-1: 0 1px 2px oklch(from var(--grb-primary) .25 .02 h / .06);
+  --grb-shadow-2: 0 2px 6px oklch(from var(--grb-primary) .25 .02 h / .08), 0 1px 2px oklch(from var(--grb-primary) .25 .02 h / .05);
+  --grb-shadow-3: 0 12px 32px -6px oklch(from var(--grb-primary) .25 .03 h / .22), 0 2px 6px oklch(from var(--grb-primary) .25 .02 h / .08);
+  --grb-sp-1: 4px; --grb-sp-2: 8px; --grb-sp-3: 12px; --grb-sp-4: 16px; --grb-sp-5: 24px;
+  --grb-kanban-gap: 6px;
+  --grb-ease: cubic-bezier(.2, .7, .2, 1); --grb-dur: .14s;
+
+  /* Typography: Inter if installed, else the system UI stack (Arabic falls to system Arabic fonts) */
+  --grb-font: "Inter", "Inter var", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+              "Noto Naskh Arabic", "Helvetica Neue", Arial, sans-serif;
+  --grb-fs-xs: .75rem; --grb-fs-sm: .8125rem; --grb-fs-md: .875rem; --grb-fs-lg: 1rem; --grb-fs-xl: 1.25rem;
+  --grb-fw-regular: 400; --grb-fw-medium: 500; --grb-fw-semibold: 600;
+
+  /* Re-point Odoo/Bootstrap CSS variables that are consumed at runtime */
+  --bs-body-font-family: var(--grb-font);
+  --bs-body-color: var(--grb-n-900);
+  --bs-link-color: var(--grb-primary-text);
+  --bs-link-hover-color: var(--grb-primary-active);
+  --bs-border-color: var(--grb-n-200);
+  /* Semantic rgb triplets (static, status hues are brand independent) so .text-success etc. match */
+  --bs-success-rgb: 22, 150, 80;  --bs-danger-rgb: 205, 52, 56;
+  --bs-warning-rgb: 224, 150, 20; --bs-info-rgb: 28, 130, 190;
+}
+
+/* ---------- 2. GLOBAL ----------------------------------------------------- */
+.o_web_client { font-family: var(--grb-font); color: var(--grb-n-900); background: var(--grb-n-25); -webkit-font-smoothing: antialiased; }
+.o_web_client a:not(.btn):not(.dropdown-item):not(.nav-link):not(.o_menu_brand) { color: var(--grb-primary-text); }
+.o_web_client a:not(.btn):not(.dropdown-item):not(.nav-link):not(.o_menu_brand):hover { color: var(--grb-primary-active); }
+.o_action_manager, .o_content { background: var(--grb-n-25); }
+.o_web_client :focus-visible { outline: 2px solid var(--grb-primary); outline-offset: 2px; }
+::selection { background: var(--grb-primary-soft-2); color: var(--grb-n-900); }
+
+/* Scrollbars (thin, tinted) */
+.o_web_client * { scrollbar-width: thin; scrollbar-color: var(--grb-n-300) transparent; }
+.o_web_client ::-webkit-scrollbar { inline-size: 10px; block-size: 10px; }
+.o_web_client ::-webkit-scrollbar-thumb { background: var(--grb-n-300); border-radius: var(--grb-r-pill); border: 2px solid transparent; background-clip: content-box; }
+.o_web_client ::-webkit-scrollbar-thumb:hover { background: var(--grb-n-400); background-clip: content-box; }
+.o_web_client ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 3. NAVBAR ----------------------------------------------------- */
+.o_main_navbar {
+  /* signature: subtle vertical gradient derived from the brand */
+  background: linear-gradient(180deg,
+      color-mix(in oklab, var(--grb-primary) 94%, white) 0%,
+      var(--grb-primary) 55%,
+      color-mix(in oklab, var(--grb-primary) 88%, black) 100%);
+  border-block-end: 1px solid var(--grb-primary-deep);
+  box-shadow: var(--grb-shadow-2);
+  color: var(--grb-on-primary);
+  /* Odoo drives entry colours through these variables */
+  --NavBar-entry-color: var(--grb-on-primary-muted);
+  --NavBar-entry-color--active: var(--grb-on-primary);
+  --NavBar-entry-backgroundColor: transparent;
+  --NavBar-entry-backgroundColor--hover: var(--grb-on-primary-hover-bg);
+  --NavBar-entry-backgroundColor--focus: var(--grb-on-primary-hover-bg);
+  --NavBar-entry-backgroundColor--active: var(--grb-on-primary-active-bg);
+  position: relative; z-index: 3;
+}
+.o_main_navbar .o_menu_brand,
+.o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
+.o_main_navbar .o_menu_sections .dropdown-toggle,
+.o_main_navbar .o_menu_sections .o_nav_entry,
+.o_main_navbar .o_menu_systray .o_nav_entry,
+.o_main_navbar .o_menu_systray .dropdown-toggle,
+.o_main_navbar .o_menu_systray > div > button { color: var(--grb-on-primary-muted); border-radius: var(--grb-r-sm); transition: background var(--grb-dur) var(--grb-ease), color var(--grb-dur) var(--grb-ease); }
+.o_main_navbar .o_menu_brand { color: var(--grb-on-primary); font-weight: var(--grb-fw-semibold); letter-spacing: -.01em; }
+.o_main_navbar .o_menu_sections .o_nav_entry:hover,
+.o_main_navbar .o_menu_sections .dropdown-toggle:hover,
+.o_main_navbar .o_menu_systray > div:hover,
+.o_main_navbar .o_navbar_apps_menu .dropdown-toggle:hover { background: var(--grb-on-primary-hover-bg); color: var(--grb-on-primary); }
+.o_main_navbar .o_menu_sections .show > .dropdown-toggle,
+.o_main_navbar .o_menu_sections .active,
+.o_main_navbar .o_navbar_apps_menu .show > .dropdown-toggle { background: var(--grb-on-primary-active-bg); color: var(--grb-on-primary); }
+.o_main_navbar .o_menu_systray, .o_main_navbar .o_menu_systray * { --NavBar-entry-color: var(--grb-on-primary-muted); }
+.o_main_navbar .badge { border: 2px solid var(--grb-primary); }
+/* App-menu icon + brand icons follow text colour */
+.o_main_navbar .o_menu_toggle, .o_main_navbar .oi, .o_main_navbar .fa { color: inherit; }
+.o_main_navbar :focus-visible { outline-color: var(--grb-on-primary); outline-offset: -2px; }
+
+/* Home menu (enterprise-only, harmless in community) */
+.o_home_menu { background: linear-gradient(160deg, var(--grb-primary-deep), var(--grb-primary)); }
+.o_home_menu .o_app .o_caption { color: var(--grb-on-primary); }
+
+/* ---------- 4. DROPDOWNS / POPOVERS --------------------------------------- */
+.dropdown-menu, .o-dropdown--menu {
+  background: var(--grb-n-0); border: 1px solid var(--grb-n-200); border-radius: var(--grb-r-md);
+  box-shadow: var(--grb-shadow-3); padding-block: var(--grb-sp-1); font-size: var(--grb-fs-md);
+}
+.dropdown-item, .o-dropdown-item { border-radius: var(--grb-r-sm); margin-inline: var(--grb-sp-1); color: var(--grb-n-900); transition: background var(--grb-dur) var(--grb-ease); }
+.dropdown-menu > .dropdown-item, .o-dropdown--menu .dropdown-item { inline-size: auto; }
+.dropdown-item:hover, .dropdown-item:focus, .dropdown-item.focus,
+.o-dropdown-item:hover, .o-dropdown-item.focus { background: var(--grb-primary-soft); color: var(--grb-n-900); }
+.dropdown-item.active, .dropdown-item:active, .dropdown-item.selected { background: var(--grb-primary-soft-2); color: var(--grb-primary-text); font-weight: var(--grb-fw-medium); }
+.dropdown-header { color: var(--grb-n-500); font-size: var(--grb-fs-xs); text-transform: uppercase; letter-spacing: .05em; font-weight: var(--grb-fw-semibold); }
+.dropdown-divider { border-color: var(--grb-n-200); }
+.o_popover, .popover { border-color: var(--grb-n-200); border-radius: var(--grb-r-md); box-shadow: var(--grb-shadow-3); }
+
+/* ---------- 5. BUTTONS ---------------------------------------------------- */
+.btn { border-radius: var(--grb-r-sm); font-weight: var(--grb-fw-medium); transition: background var(--grb-dur) var(--grb-ease), border-color var(--grb-dur) var(--grb-ease), box-shadow var(--grb-dur) var(--grb-ease); }
+.btn:focus-visible { box-shadow: 0 0 0 3px var(--grb-primary-ring); outline: none; }
+
+/* Bootstrap 5.3 buttons are driven by --bs-btn-* variables */
+.btn-primary {
+  --bs-btn-color: var(--grb-on-primary);
+  --bs-btn-bg: var(--grb-primary);            --bs-btn-border-color: var(--grb-primary-hover);
+  --bs-btn-hover-color: var(--grb-on-primary); --bs-btn-hover-bg: var(--grb-primary-hover);  --bs-btn-hover-border-color: var(--grb-primary-active);
+  --bs-btn-active-color: var(--grb-on-primary); --bs-btn-active-bg: var(--grb-primary-active); --bs-btn-active-border-color: var(--grb-primary-active);
+  --bs-btn-focus-shadow-rgb: 0, 0, 0;
+  --bs-btn-disabled-color: var(--grb-on-primary); --bs-btn-disabled-bg: var(--grb-primary); --bs-btn-disabled-border-color: var(--grb-primary);
+  color: var(--bs-btn-color); background-color: var(--bs-btn-bg); border-color: var(--bs-btn-border-color);
+  box-shadow: var(--grb-shadow-1), inset 0 1px 0 color-mix(in oklab, white 18%, transparent);
+}
+.btn-primary:hover { color: var(--grb-on-primary); background-color: var(--grb-primary-hover); border-color: var(--grb-primary-active); box-shadow: var(--grb-shadow-2); }
+.btn-primary:active, .btn-primary.active, .show > .btn-primary.dropdown-toggle { color: var(--grb-on-primary); background-color: var(--grb-primary-active); border-color: var(--grb-primary-active); box-shadow: none; }
+.btn-primary:disabled, .btn-primary.disabled { opacity: .55; box-shadow: none; }
+
+/* Secondary = quiet "tinted ghost" so primary actions stand out (Odoo's default is a grey fill) */
+.btn-secondary {
+  --bs-btn-color: var(--grb-n-900); --bs-btn-bg: var(--grb-n-0); --bs-btn-border-color: var(--grb-n-300);
+  --bs-btn-hover-color: var(--grb-primary-text); --bs-btn-hover-bg: var(--grb-primary-soft); --bs-btn-hover-border-color: var(--grb-primary-border);
+  --bs-btn-active-color: var(--grb-primary-text); --bs-btn-active-bg: var(--grb-primary-soft-2); --bs-btn-active-border-color: var(--grb-primary-border);
+  color: var(--bs-btn-color); background-color: var(--bs-btn-bg); border-color: var(--bs-btn-border-color); box-shadow: var(--grb-shadow-1);
+}
+.btn-secondary:hover { color: var(--grb-primary-text); background-color: var(--grb-primary-soft); border-color: var(--grb-primary-border); }
+.btn-secondary:active, .btn-secondary.active, .show > .btn-secondary.dropdown-toggle { color: var(--grb-primary-text); background-color: var(--grb-primary-soft-2); border-color: var(--grb-primary-border); }
+.btn-light, .btn-link { --bs-btn-color: var(--grb-primary-text); }
+.btn-link:hover { color: var(--grb-primary-active); }
+.btn-outline-primary { --bs-btn-color: var(--grb-primary-text); --bs-btn-border-color: var(--grb-primary); --bs-btn-hover-bg: var(--grb-primary); --bs-btn-hover-color: var(--grb-on-primary); --bs-btn-hover-border-color: var(--grb-primary); --bs-btn-active-bg: var(--grb-primary-active); --bs-btn-active-color: var(--grb-on-primary); --bs-btn-active-border-color: var(--grb-primary-active); }
+.btn-success { --bs-btn-bg: var(--grb-success); --bs-btn-border-color: var(--grb-success); --bs-btn-hover-bg: oklch(.50 .15 150); --bs-btn-hover-border-color: oklch(.50 .15 150); --bs-btn-color: #fff; --bs-btn-hover-color: #fff; }
+.btn-danger  { --bs-btn-bg: var(--grb-danger);  --bs-btn-border-color: var(--grb-danger);  --bs-btn-hover-bg: oklch(.50 .20 25);  --bs-btn-hover-border-color: oklch(.50 .20 25);  --bs-btn-color: #fff; --bs-btn-hover-color: #fff; }
+
+/* ---------- 6. CONTROL PANEL (breadcrumb / search / filters / pager) ------ */
+/* NOTE: Odoo 18 keeps the control panel outside the scrolling .o_content, so it is
+   already "sticky" in effect. Do NOT add position:sticky (breaks nested scroll). */
+.o_control_panel {
+  background: var(--grb-n-0); border-block-end: 1px solid var(--grb-n-200);
+  box-shadow: var(--grb-shadow-1); position: relative; z-index: 2;
+}
+.o_control_panel .o_breadcrumb, .o_control_panel .breadcrumb { font-size: var(--grb-fs-lg); }
+.o_control_panel .breadcrumb-item a { color: var(--grb-n-500); font-weight: var(--grb-fw-regular); }
+.o_control_panel .breadcrumb-item a:hover { color: var(--grb-primary-text); }
+.o_control_panel .breadcrumb-item.active { color: var(--grb-n-900); font-weight: var(--grb-fw-semibold); letter-spacing: -.01em; }
+.o_control_panel .breadcrumb-item + .breadcrumb-item::before { color: var(--grb-n-400); }
+.o_control_panel .o_cp_action_menus .btn, .o_control_panel .o_breadcrumb .o_cp_gear_menu, .o_control_panel .fa-cog { color: var(--grb-n-500); }
+
+/* Search bar */
+.o_searchview { border: 1px solid var(--grb-n-300); border-radius: var(--grb-r-pill); background: var(--grb-n-0); box-shadow: var(--grb-shadow-1); transition: border-color var(--grb-dur), box-shadow var(--grb-dur); padding-inline: var(--grb-sp-1); }
+.o_searchview:focus-within { border-color: var(--grb-primary); box-shadow: 0 0 0 3px var(--grb-primary-ring); }
+.o_searchview .o_searchview_input { color: var(--grb-n-900); background: transparent; }
+.o_searchview .o_searchview_input::placeholder { color: var(--grb-n-500); }
+.o_searchview .o_searchview_icon, .o_searchview .o_searchview_dropdown_toggler { color: var(--grb-n-500); }
+.o_searchview .o_searchview_dropdown_toggler:hover { color: var(--grb-primary-text); }
+/* facets: icon chip (brand) + value chip (soft brand) */
+.o_searchview .o_searchview_facet { border-radius: var(--grb-r-pill); overflow: hidden; margin-block: 2px; }
+.o_searchview .o_searchview_facet .o_searchview_facet_label { background: var(--grb-primary); color: var(--grb-on-primary); }
+.o_searchview .o_searchview_facet .o_facet_values { background: var(--grb-primary-soft-2); color: var(--grb-primary-text); font-weight: var(--grb-fw-medium); }
+.o_searchview .o_searchview_facet .o_facet_remove { color: var(--grb-primary-text); }
+.o_searchview .o_searchview_facet:hover .o_facet_remove { color: var(--grb-danger-fg); }
+/* filter dropdown */
+.o_searchview_dropdown_toggler.show, .o_searchview_dropdown_toggler:hover { background: var(--grb-primary-soft); }
+.o_search_bar_menu .o_dropdown_title, .o_search_bar_menu .dropdown-header { color: var(--grb-n-600); }
+.o_menu_item .o_accordion_toggle, .o_accordion_toggle { color: var(--grb-n-800); }
+.o_dropdown_menu_group_entry.selected, .o_menu_item.selected > .dropdown-item { color: var(--grb-primary-text); }
+
+/* View switcher + pager */
+.o_cp_switch_buttons .btn { border-color: var(--grb-n-300); color: var(--grb-n-600); background: var(--grb-n-0); box-shadow: none; }
+.o_cp_switch_buttons .btn:hover { background: var(--grb-primary-soft); color: var(--grb-primary-text); }
+.o_cp_switch_buttons .btn.active { background: var(--grb-primary); border-color: var(--grb-primary); color: var(--grb-on-primary); }
+.o_cp_pager .o_pager_value { color: var(--grb-n-800); font-variant-numeric: tabular-nums; }
+.o_cp_pager .btn { box-shadow: none; }
+.o_cp_pager .o_pager_previous, .o_cp_pager .o_pager_next { border-radius: var(--grb-r-sm); }
+
+/* ---------- 7. LIST VIEW -------------------------------------------------- */
+.o_list_renderer { background: var(--grb-n-0); }
+.o_list_view .o_content { background: var(--grb-n-0); }
+.o_list_table { --o-list-border: var(--grb-n-200); color: var(--grb-n-900); font-size: var(--grb-fs-md); }
+/* tinted header, small caps-ish labels */
+.o_list_table thead { background: var(--grb-n-50); }
+.o_list_table thead th {
+  background: var(--grb-n-50); color: var(--grb-n-600); font-size: var(--grb-fs-xs); font-weight: var(--grb-fw-semibold);
+  text-transform: uppercase; letter-spacing: .04em; border-block-end: 1px solid var(--grb-n-200); border-block-start: 0;
+}
+.o_list_table thead th.o_column_sortable:hover { color: var(--grb-primary-text); background: var(--grb-primary-soft); }
+.o_list_table thead th.o-sort-up, .o_list_table thead th.o-sort-down { color: var(--grb-primary-text); }
+.o_list_table tbody > tr > td, .o_list_table tbody > tr > th { border-block-end: 1px solid var(--grb-n-100); transition: background var(--grb-dur); }
+.o_list_table .o_data_row:hover > .o_data_cell, .o_list_table .o_data_row:hover > td { background: var(--grb-primary-soft); }
+.o_list_table .o_data_row.o_data_row_selected > td,
+.o_list_table .o_data_row.o_selected_row > td { background: var(--grb-primary-soft-2); }
+.o_list_table .o_data_row.o_selected_row > td { box-shadow: inset 0 1px 0 var(--grb-primary-border), inset 0 -1px 0 var(--grb-primary-border); }
+.o_list_table .o_data_row.o_data_row_selected > td:first-child { box-shadow: inset 3px 0 0 var(--grb-primary); }
+[dir="rtl"] .o_list_table .o_data_row.o_data_row_selected > td:first-child { box-shadow: inset -3px 0 0 var(--grb-primary); }
+.o_list_table .o_data_cell.o_list_number, .o_list_table .o_list_number { font-variant-numeric: tabular-nums; }
+/* group rows */
+.o_list_table .o_group_header, .o_list_table .o_group_header > th, .o_list_table .o_group_header > td { background: var(--grb-n-50); color: var(--grb-n-800); font-weight: var(--grb-fw-semibold); }
+.o_list_table .o_group_header:hover > th, .o_list_table .o_group_header:hover > td { background: var(--grb-primary-soft); }
+.o_list_table .o_group_header .o_group_caret { color: var(--grb-primary-text); }
+/* footer totals */
+.o_list_table tfoot, .o_list_table tfoot td { background: var(--grb-n-50); font-weight: var(--grb-fw-semibold); border-block-start: 1px solid var(--grb-n-200); }
+/* checkboxes */
+.o_list_record_selector .form-check-input, .form-check-input { border-color: var(--grb-n-300); border-radius: var(--grb-r-xs); }
+.form-check-input:checked, .form-check-input:indeterminate { background-color: var(--grb-primary); border-color: var(--grb-primary); }
+.form-check-input:focus { border-color: var(--grb-primary); box-shadow: 0 0 0 3px var(--grb-primary-ring); }
+/* selection banner above list */
+.o_list_selection_box { background: var(--grb-primary-soft); border-radius: var(--grb-r-pill); color: var(--grb-primary-text); }
+/* optional-columns/add-line link */
+.o_field_x2many_list_row_add a, .o_list_view .o_list_button_add:not(.btn-primary) { color: var(--grb-primary-text); font-weight: var(--grb-fw-medium); }
+/* empty state */
+.o_view_nocontent { color: var(--grb-n-600); }
+.o_view_nocontent .o_view_nocontent_smiling_face::before, .o_view_nocontent_neutral_face, .o_view_nocontent_empty_folder { filter: hue-rotate(0deg) saturate(.85); }
+.o_view_nocontent .o_nocontent_help p:first-child { color: var(--grb-n-900); font-weight: var(--grb-fw-semibold); }
+.o_view_nocontent a { color: var(--grb-primary-text); }
+
+/* ---------- 8. FORM VIEW -------------------------------------------------- */
+.o_form_view .o_form_sheet_bg { background: var(--grb-n-25); border-block-end: 0; }
+.o_form_view .o_form_sheet { background: var(--grb-n-0); border: 1px solid var(--grb-n-200); border-radius: var(--grb-r-lg); box-shadow: var(--grb-shadow-2); }
+.o_form_view .o_form_statusbar { background: var(--grb-n-0); border-block-end: 1px solid var(--grb-n-200); }
+.o_form_view .o_form_statusbar .o_statusbar_buttons .btn { box-shadow: var(--grb-shadow-1); }
+.o_form_view .o_inner_group { --grb-gap: var(--grb-sp-2); }
+.o_form_view .o_form_label, .o_form_view .o_td_label label { color: var(--grb-n-600); font-weight: var(--grb-fw-medium); font-size: var(--grb-fs-sm); }
+.o_form_view .o_group .o_horizontal_separator, .o_form_view .o_horizontal_separator { color: var(--grb-primary-text); font-size: var(--grb-fs-xs); font-weight: var(--grb-fw-semibold); letter-spacing: .06em; text-transform: uppercase; border-block-end: 1px solid var(--grb-n-200); padding-block-end: var(--grb-sp-1); }
+.o_form_view .oe_title h1, .o_form_view .oe_title .o_field_widget.o_field_char.fs-1 { letter-spacing: -.02em; font-weight: var(--grb-fw-semibold); color: var(--grb-n-900); }
+.o_form_view .o_form_label_readonly, .o_form_view .o_field_widget.o_readonly_modifier { color: var(--grb-n-900); }
+/* smart buttons */
+.o_form_view .oe_button_box .oe_stat_button { border-radius: var(--grb-r-sm); border-color: var(--grb-n-200); background: var(--grb-n-0); transition: background var(--grb-dur), border-color var(--grb-dur); }
+.o_form_view .oe_button_box .oe_stat_button:hover { background: var(--grb-primary-soft); border-color: var(--grb-primary-border); }
+.o_form_view .oe_stat_button .o_button_icon, .o_form_view .oe_stat_button .o_stat_value { color: var(--grb-primary-text); }
+
+/* Inputs (editable fields). Inputs show an underline in edit mode in Odoo 18 */
+.o_field_widget .o_input, .o_field_widget input, .o_field_widget textarea, .o_field_widget select,
+.form-control, .form-select {
+  border-color: var(--grb-n-200); border-radius: var(--grb-r-sm); color: var(--grb-n-900); background-color: var(--grb-n-0);
+  transition: border-color var(--grb-dur), box-shadow var(--grb-dur), background var(--grb-dur);
+}
+.o_form_editable .o_field_widget:not(.o_readonly_modifier) .o_input:hover,
+.o_form_editable .o_field_widget:not(.o_readonly_modifier) input:hover { border-color: var(--grb-n-300); background-color: var(--grb-n-25); }
+.o_field_widget .o_input:focus, .o_field_widget input:focus, .o_field_widget textarea:focus, .o_field_widget select:focus,
+.form-control:focus, .form-select:focus { border-color: var(--grb-primary); box-shadow: 0 0 0 3px var(--grb-primary-ring); background-color: var(--grb-n-0); outline: 0; }
+.o_field_invalid .o_input, .o_field_invalid input, .o_field_invalid textarea { border-color: var(--grb-danger); box-shadow: 0 0 0 3px color-mix(in oklab, var(--grb-danger) 18%, transparent); }
+.o_required_modifier .o_input, .o_required_modifier input.o_input { border-color: var(--grb-primary-border); }
+.o_field_widget .o_input::placeholder, .form-control::placeholder { color: var(--grb-n-500); }
+.o_field_monetary, .o_field_float, .o_field_integer { font-variant-numeric: tabular-nums; }
+/* many2one autocomplete dropdown */
+.o-autocomplete--dropdown-menu { border-radius: var(--grb-r-md); box-shadow: var(--grb-shadow-3); border: 1px solid var(--grb-n-200); }
+.o-autocomplete--dropdown-item.ui-state-active, .o-autocomplete--dropdown-item:hover, .o-autocomplete--dropdown-item.ui-menu-item-active { background: var(--grb-primary-soft); color: var(--grb-n-900); }
+
+/* Notebook tabs */
+.o_form_view .o_notebook_headers .nav-tabs { border-block-end: 1px solid var(--grb-n-200); }
+.o_form_view .o_notebook_headers .nav-link { color: var(--grb-n-600); font-weight: var(--grb-fw-medium); border: 0; border-block-end: 2px solid transparent; border-radius: 0; transition: color var(--grb-dur), border-color var(--grb-dur); }
+.o_form_view .o_notebook_headers .nav-link:hover { color: var(--grb-primary-text); background: var(--grb-primary-soft); }
+.o_form_view .o_notebook_headers .nav-link.active { color: var(--grb-primary-text); border-block-end-color: var(--grb-primary); background: transparent; font-weight: var(--grb-fw-semibold); }
+
+/* Statusbar pipeline (arrow buttons) -> brand pills.
+   Odoo draws the chevrons with ::after pseudo-elements; we only recolour, never restructure. */
+.o_statusbar_status .o_arrow_button { color: var(--grb-n-600); background: var(--grb-n-100); border-color: var(--grb-n-200); font-weight: var(--grb-fw-medium); transition: background var(--grb-dur), color var(--grb-dur); }
+.o_statusbar_status .o_arrow_button::after { border-inline-start-color: var(--grb-n-100); }
+.o_statusbar_status .o_arrow_button:hover:not(.o_arrow_button_current):not(:disabled) { background: var(--grb-primary-soft-2); color: var(--grb-primary-text); }
+.o_statusbar_status .o_arrow_button:hover:not(.o_arrow_button_current)::after { border-inline-start-color: var(--grb-primary-soft-2); }
+.o_statusbar_status .o_arrow_button.o_arrow_button_current,
+.o_statusbar_status .o_arrow_button.o_arrow_button_current:disabled { background: var(--grb-primary); color: var(--grb-on-primary); border-color: var(--grb-primary); font-weight: var(--grb-fw-semibold); opacity: 1; }
+.o_statusbar_status .o_arrow_button.o_arrow_button_current::after { border-inline-start-color: var(--grb-primary); }
+
+/* Chatter (mail). Odoo 18 uses o-mail-* (hyphen) names */
+.o-mail-Chatter { background: var(--grb-n-0); border-inline-start: 1px solid var(--grb-n-200); }
+.o-mail-Chatter-top { background: var(--grb-n-0); border-block-end: 1px solid var(--grb-n-200); }
+.o-mail-Chatter-top .btn-primary { box-shadow: var(--grb-shadow-1); }
+.o-mail-Message .o-mail-Message-bubble { border-radius: var(--grb-r-md); }
+.o-mail-Message .o-mail-Message-author, .o-mail-Message-author { color: var(--grb-n-900); font-weight: var(--grb-fw-semibold); }
+.o-mail-Message-date, .o-mail-Message-edited { color: var(--grb-n-500); }
+.o-mail-Message-actions .btn:hover { background: var(--grb-primary-soft); color: var(--grb-primary-text); }
+.o-mail-Thread .o-mail-DateSection span, .o-mail-DateSection-text { color: var(--grb-n-500); }
+.o-mail-Composer-input:focus { border-color: var(--grb-primary); box-shadow: 0 0 0 3px var(--grb-primary-ring); }
+.o-mail-MessageReaction.o-selfReacted { background: var(--grb-primary-soft-2); border-color: var(--grb-primary-border); }
+
+/* ---------- 9. KANBAN ----------------------------------------------------- */
+.o_kanban_view, .o_kanban_renderer { background: var(--grb-n-25); }
+.o_kanban_renderer.o_kanban_grouped { --KanbanGroup-padding: var(--grb-sp-2); }
+.o_kanban_renderer .o_kanban_group { background: transparent; border-radius: var(--grb-r-md); }
+.o_kanban_renderer .o_kanban_group:not(.o_column_folded) { background: color-mix(in oklab, var(--grb-n-100) 55%, transparent); }
+.o_kanban_renderer .o_kanban_header { background: transparent; }
+.o_kanban_renderer .o_kanban_header .o_column_title, .o_kanban_renderer .o_kanban_header_title { color: var(--grb-n-900); font-weight: var(--grb-fw-semibold); letter-spacing: -.005em; }
+.o_kanban_renderer .o_kanban_header .o_kanban_counter_side, .o_kanban_counter_side { color: var(--grb-n-800); font-variant-numeric: tabular-nums; font-weight: var(--grb-fw-semibold); }
+.o_kanban_renderer .o_kanban_quick_add, .o_kanban_renderer .o_kanban_config .btn { color: var(--grb-n-500); border-radius: var(--grb-r-sm); }
+.o_kanban_renderer .o_kanban_quick_add:hover { color: var(--grb-primary-text); background: var(--grb-primary-soft); }
+.o_kanban_renderer .o_kanban_group.o_column_folded { background: var(--grb-primary-soft); border: 1px dashed var(--grb-primary-border); }
+/* progress bar under header */
+.o_kanban_renderer .o_column_progress .progress { background: var(--grb-n-200); border-radius: var(--grb-r-pill); block-size: 6px; }
+.o_kanban_renderer .o_column_progress .progress-bar { border-radius: var(--grb-r-pill); }
+/* cards */
+.o_kanban_renderer .o_kanban_record {
+  background: var(--grb-n-0); border: 1px solid var(--grb-n-200); border-radius: var(--grb-r-md);
+  box-shadow: var(--grb-shadow-1); color: var(--grb-n-900);
+  transition: box-shadow var(--grb-dur) var(--grb-ease), border-color var(--grb-dur) var(--grb-ease), transform var(--grb-dur) var(--grb-ease);
+}
+.o_kanban_renderer.o_kanban_grouped .o_kanban_record { margin-block-start: 0; margin-block-end: var(--grb-kanban-gap); }
+.o_kanban_renderer .o_kanban_record:hover { border-color: var(--grb-primary-border); box-shadow: var(--grb-shadow-2); transform: translateY(-1px); }
+.o_kanban_renderer .o_kanban_record.o_dragged, .o_kanban_renderer .o_kanban_record.ui-sortable-helper { box-shadow: var(--grb-shadow-3); border-color: var(--grb-primary); }
+.o_kanban_renderer .o_kanban_record .o_kanban_record_title, .o_kanban_renderer .o_kanban_record strong { font-weight: var(--grb-fw-semibold); }
+.o_kanban_renderer .o_kanban_record .text-muted, .o_kanban_renderer .o_kanban_record .o_text_muted { color: var(--grb-n-500) !important; }
+.o_kanban_renderer .o_kanban_record .o_priority_star.fa-star, .o_kanban_renderer .o_priority .fa-star { color: var(--grb-warning); }
+.o_kanban_renderer .o_kanban_quick_create { background: var(--grb-n-0); border: 1px solid var(--grb-primary-border); border-radius: var(--grb-r-md); box-shadow: var(--grb-shadow-2); }
+/* "ribbon" / stage colour rails stay Odoo-controlled (user colours). Archived/unavailable: */
+.o_kanban_renderer .o_kanban_record.o_kanban_ghost { visibility: hidden; }
+.o_kanban_renderer .o_kanban_load_more button { color: var(--grb-primary-text); }
+
+/* ---------- 10. BADGES / PILLS / DECORATIONS ------------------------------ */
+/* Pill status badges. Bootstrap's .text-bg-* set color/background with !important, so the
+   override must too (the ONLY justified !important in this skin). */
+.badge, .o_field_badge, .o_field_badge .badge { border-radius: var(--grb-r-pill); font-weight: var(--grb-fw-medium); font-size: var(--grb-fs-xs); padding: .22em .7em; letter-spacing: .01em; line-height: 1.4; }
+.badge.text-bg-primary   { background-color: var(--grb-primary-soft-2) !important; color: var(--grb-primary-text) !important; }
+.badge.text-bg-secondary, .badge.text-bg-light, .badge.text-bg-muted
+                         { background-color: var(--grb-n-100) !important; color: var(--grb-n-800) !important; }
+.badge.text-bg-success   { background-color: var(--grb-success-bg) !important; color: var(--grb-success-fg) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--grb-success) 28%, transparent); }
+.badge.text-bg-warning   { background-color: var(--grb-warning-bg) !important; color: var(--grb-warning-fg) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--grb-warning) 38%, transparent); }
+.badge.text-bg-danger    { background-color: var(--grb-danger-bg)  !important; color: var(--grb-danger-fg)  !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--grb-danger) 28%, transparent); }
+.badge.text-bg-info      { background-color: var(--grb-info-bg)    !important; color: var(--grb-info-fg)    !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--grb-info) 28%, transparent); }
+/* success pill gets a leading dot, tiny premium touch (logical, RTL-safe) */
+.o_field_badge .badge::before { content: ""; display: inline-block; inline-size: .45em; block-size: .45em; border-radius: 50%; background: currentColor; margin-inline-end: .5em; opacity: .75; vertical-align: .05em; }
+/* Notification-style counter badges (navbar, chatter) keep their solid colour */
+.o_notification_counter, .o_main_navbar .badge { background: var(--grb-danger); color: #fff; }
+
+/* Row decorations (list). Odoo uses .text-* utilities with !important; we only soften
+   the semantic rgb triplets above and add a tint rail for danger/warning rows. */
+.o_list_table .o_data_row.text-danger > td:first-child, .o_list_table .o_data_row.text-warning > td:first-child { box-shadow: inset 3px 0 0 currentColor; }
+[dir="rtl"] .o_list_table .o_data_row.text-danger > td:first-child, [dir="rtl"] .o_list_table .o_data_row.text-warning > td:first-child { box-shadow: inset -3px 0 0 currentColor; }
+.o_list_table .o_data_row.text-muted, .o_list_table .o_data_row.text-bf { color: var(--grb-n-500); }
+.o_list_table .o_data_row.text-info { color: var(--grb-info-fg); }
+.o_list_table .o_data_row.text-success { color: var(--grb-success-fg); }
+
+/* Alerts */
+.alert { border-radius: var(--grb-r-md); border-width: 1px; }
+.alert-info    { background: var(--grb-info-bg);    border-color: color-mix(in oklab, var(--grb-info) 30%, white);    color: var(--grb-info-fg); }
+.alert-success { background: var(--grb-success-bg); border-color: color-mix(in oklab, var(--grb-success) 30%, white); color: var(--grb-success-fg); }
+.alert-warning { background: var(--grb-warning-bg); border-color: color-mix(in oklab, var(--grb-warning) 40%, white); color: var(--grb-warning-fg); }
+.alert-danger  { background: var(--grb-danger-bg);  border-color: color-mix(in oklab, var(--grb-danger) 30%, white);  color: var(--grb-danger-fg); }
+
+/* ---------- 11. GRAPH / PIVOT / CALENDAR ---------------------------------- */
+.o_graph_view .o_graph_renderer, .o_graph_renderer { background: var(--grb-n-0); border: 1px solid var(--grb-n-200); border-radius: var(--grb-r-lg); box-shadow: var(--grb-shadow-1); margin: var(--grb-sp-4); padding: var(--grb-sp-3); }
+.o_graph_view .o_content { background: var(--grb-n-25); }
+.o_graph_renderer .o_graph_canvas_container { padding: var(--grb-sp-2); }
+/* Chart.js palette itself is set in JS (see SPEC: derive series colours from primary hue rotations) */
+.o_pivot_view .o_content, .o_pivot { background: var(--grb-n-25); }
+.o_pivot .o_pivot_table, .o_pivot table { background: var(--grb-n-0); border-radius: var(--grb-r-md); font-size: var(--grb-fs-md); }
+.o_pivot thead th, .o_pivot .o_pivot_header_cell_closed, .o_pivot .o_pivot_header_cell_opened { background: var(--grb-n-50); color: var(--grb-n-700, var(--grb-n-800)); font-weight: var(--grb-fw-semibold); }
+.o_pivot .o_pivot_header_cell_closed:hover, .o_pivot .o_pivot_header_cell_opened:hover { background: var(--grb-primary-soft); color: var(--grb-primary-text); }
+.o_pivot .o_pivot_cell_value { font-variant-numeric: tabular-nums; }
+.o_pivot .o_pivot_measure_row.o_pivot_measure_row_selected, .o_pivot .o_pivot_measure_row_sorted_asc, .o_pivot .o_pivot_measure_row_sorted_desc { color: var(--grb-primary-text); }
+.o_calendar_view .fc-today, .o_calendar_view .fc .fc-day-today { background: var(--grb-primary-soft) !important; } /* FullCalendar inline-ish styles */
+.o_calendar_view .fc-event { border-radius: var(--grb-r-sm); }
+
+/* ---------- 12. MODALS / DIALOGS ------------------------------------------ */
+.modal-backdrop.show { --bs-backdrop-opacity: .45; backdrop-filter: blur(2px); }
+.modal-content { border: 0; border-radius: var(--grb-r-lg); box-shadow: var(--grb-shadow-3); overflow: hidden; background: var(--grb-n-0); }
+.modal-header { border-block-end: 1px solid var(--grb-n-200); background: var(--grb-n-0); }
+.modal-header .modal-title { font-weight: var(--grb-fw-semibold); letter-spacing: -.01em; color: var(--grb-n-900); }
+.modal-footer { border-block-start: 1px solid var(--grb-n-200); background: var(--grb-n-25); gap: var(--grb-sp-2); }
+.modal-header .btn-close:hover { background-color: var(--grb-primary-soft); border-radius: var(--grb-r-sm); }
+.o_dialog .o_form_view .o_form_sheet_bg { background: transparent; }
+.o_dialog .o_form_view .o_form_sheet { box-shadow: none; border: 0; }
+
+/* ---------- 13. NOTIFICATIONS / TOASTS ------------------------------------ */
+.o_notification { border: 1px solid var(--grb-n-200); border-radius: var(--grb-r-md); box-shadow: var(--grb-shadow-3); background: var(--grb-n-0); color: var(--grb-n-900); overflow: hidden; }
+.o_notification .o_notification_bar { inline-size: 4px; background: var(--grb-primary); }
+.o_notification.border-success .o_notification_bar, .o_notification_bar.bg-success { background: var(--grb-success) !important; }
+.o_notification .o_notification_title { font-weight: var(--grb-fw-semibold); }
+.o_notification .o_notification_buttons .btn { border-radius: var(--grb-r-sm); }
+.o_notification.border-danger .o_notification_bar, .o_notification_bar.bg-danger { background: var(--grb-danger) !important; }
+.o_notification.border-warning .o_notification_bar, .o_notification_bar.bg-warning { background: var(--grb-warning) !important; }
+.o_notification.border-info .o_notification_bar, .o_notification_bar.bg-info { background: var(--grb-info) !important; }
+
+/* ---------- 14. MISC WIDGETS --------------------------------------------- */
+.progress { background: var(--grb-n-200); border-radius: var(--grb-r-pill); }
+.progress-bar { background-color: var(--grb-primary); }
+.o_field_progressbar .o_progressbar { color: var(--grb-n-600); }
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link { background: var(--grb-primary); color: var(--grb-on-primary); }
+.page-link { color: var(--grb-primary-text); }
+.page-item.active .page-link { background: var(--grb-primary); border-color: var(--grb-primary); color: var(--grb-on-primary); }
+.form-check-input[type="radio"]:checked { background-color: var(--grb-primary); }
+.form-switch .form-check-input:checked { background-color: var(--grb-primary); border-color: var(--grb-primary); }
+.o_tag, .o_field_many2many_tags .badge { border-radius: var(--grb-r-pill); }
+.o_field_many2many_tags .o_tag { background: var(--grb-primary-soft); color: var(--grb-primary-text); border: 1px solid var(--grb-primary-border); }
+.o_avatar, .o_avatar img, .o_m2o_avatar > img { border-radius: var(--grb-r-pill); }
+.tooltip-inner { background: var(--grb-n-900); border-radius: var(--grb-r-sm); font-size: var(--grb-fs-xs); }
+.o_searchview_autocomplete { border-radius: var(--grb-r-md); box-shadow: var(--grb-shadow-3); }
+.o_ribbon, .ribbon .o_ribbon { background: var(--grb-primary) !important; color: var(--grb-on-primary); } /* web ribbon uses inline bg-* classes */
+
+/* ---------- 15. LOGIN PAGE (/web/login, /web/signup, /web/reset_password) -- */
+/* Odoo 18: <body class="o_login"?> is not guaranteed; reliable hooks are .oe_login_form,
+   .oe_login_buttons, .o_database_list and the portal wrapper #wrapwrap/.oe_website_login_container. */
+body:has(.oe_login_form) { background: radial-gradient(1200px 600px at 15% -10%, color-mix(in oklab, var(--grb-primary) 22%, transparent), transparent 60%),
+                            linear-gradient(160deg, var(--grb-primary-soft) 0%, var(--grb-n-25) 55%, var(--grb-n-50) 100%) fixed;
+                            font-family: var(--grb-font); color: var(--grb-n-900); }
+body:has(.oe_login_form) .oe_login_form { background: var(--grb-n-0); border: 1px solid var(--grb-n-200); border-block-start: 4px solid var(--grb-primary);
+  border-radius: var(--grb-r-lg); box-shadow: var(--grb-shadow-3); padding: var(--grb-sp-5); max-inline-size: 380px; margin-inline: auto; }
+body:has(.oe_login_form) .oe_login_form .form-control { block-size: 42px; border-radius: var(--grb-r-sm); }
+body:has(.oe_login_form) .oe_login_form label { color: var(--grb-n-600); font-weight: var(--grb-fw-medium); font-size: var(--grb-fs-sm); }
+body:has(.oe_login_form) .oe_login_buttons .btn-primary { block-size: 44px; font-weight: var(--grb-fw-semibold); border-radius: var(--grb-r-sm); }
+body:has(.oe_login_form) .oe_login_buttons a, body:has(.oe_login_form) .o_login_auth a { color: var(--grb-primary-text); }
+body:has(.oe_login_form) .o_database_list { border-radius: var(--grb-r-lg); box-shadow: var(--grb-shadow-2); }
+body:has(.oe_login_form) img[src*="/web/binary/company_logo"], body:has(.oe_login_form) .oe_login_logo { max-block-size: 64px; inline-size: auto; }
+
+/* ---------- 16. PORTAL BASICS (/my) --------------------------------------- */
+.o_portal, .o_portal_wrap, #wrapwrap.o_portal_layout { font-family: var(--grb-font); color: var(--grb-n-900); }
+.o_portal_wrap .o_portal_my_home, .o_portal_wrap { background: var(--grb-n-25); }
+.o_portal_navbar, .o_portal .navbar { background: var(--grb-n-0); border-block-end: 1px solid var(--grb-n-200); box-shadow: var(--grb-shadow-1); }
+.o_portal_docs .list-group-item, .o_portal_docs .o_portal_index_card { border-color: var(--grb-n-200); border-radius: var(--grb-r-md); }
+.o_portal_docs .list-group-item:hover { background: var(--grb-primary-soft); }
+.o_portal_wrap .card, .o_portal_sidebar .card { border: 1px solid var(--grb-n-200); border-radius: var(--grb-r-lg); box-shadow: var(--grb-shadow-1); }
+.o_portal_wrap .card-header { background: var(--grb-n-50); border-block-end: 1px solid var(--grb-n-200); font-weight: var(--grb-fw-semibold); }
+.o_portal_wrap table.table thead th { background: var(--grb-n-50); color: var(--grb-n-600); font-size: var(--grb-fs-xs); text-transform: uppercase; letter-spacing: .04em; }
+.o_portal_wrap .btn-primary { box-shadow: var(--grb-shadow-1); }
+
+/* ---------- 17. MOTION / A11Y PREFERENCES -------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .o_web_client *, .o_web_client *::before, .o_web_client *::after { transition: none !important; animation-duration: .01ms !important; }
+  .o_kanban_renderer .o_kanban_record:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .o_main_navbar { background: Canvas; border-block-end: 1px solid CanvasText; }
+  .badge { border: 1px solid CanvasText; }
+}
+@media print { .o_main_navbar, .o_control_panel { box-shadow: none; } }
+
+
+/* ---------- 99. LEAK FIXES (stock purple / low-specificity cases) ---------- */
+.btn-outline-primary {
+  --bs-btn-color: var(--grb-primary-text); --bs-btn-border-color: var(--grb-primary-border);
+  --bs-btn-hover-color: var(--grb-on-primary); --bs-btn-hover-bg: var(--grb-primary); --bs-btn-hover-border-color: var(--grb-primary);
+  --bs-btn-active-color: var(--grb-on-primary); --bs-btn-active-bg: var(--grb-primary-active); --bs-btn-active-border-color: var(--grb-primary-active);
+  color: var(--bs-btn-color); border-color: var(--bs-btn-border-color); background: transparent;
+}
+.btn-outline-primary:hover, .btn-outline-primary:active, .btn-outline-primary.active { color: var(--grb-on-primary); background: var(--grb-primary); border-color: var(--grb-primary); }
+.o_statusbar_status .o_arrow_button.btn-secondary.o_arrow_button_current,
+.o_statusbar_status .o_arrow_button.btn-secondary.o_arrow_button_current:disabled,
+.o_statusbar_status .o_arrow_button.btn-secondary.o_arrow_button_current.disabled { background: var(--grb-primary); color: var(--grb-on-primary); border-color: var(--grb-primary); opacity: 1; }
+.o_statusbar_status .o_arrow_button.btn-secondary.o_arrow_button_current::after { border-inline-start-color: var(--grb-primary); }
+.oe_login_buttons a, .field-password a, .o_login_auth a, .oe_login_form a { color: var(--grb-primary-text); }
+.o_field_many2one .o_external_button, .o_form_view .o_field_many2one a { color: var(--grb-primary-text); }
+.o_form_view .o_form_uri > span, .o_form_view .o_form_uri:hover > span, .o_form_view .o_form_uri:focus > span { color: inherit; }
+.o_field_statusbar > .o_statusbar_status > .o_arrow_button.btn-secondary:not(.d-none).o_arrow_button_current:disabled,
+.o_field_statusbar > .o_statusbar_status > .o_arrow_button.btn-secondary:not(.d-none).o_arrow_button_current { background: var(--grb-primary); color: var(--grb-on-primary); border-color: var(--grb-primary); opacity: 1; }
+.o_form_view .o_form_uri span, .o_form_view .o_form_uri:hover span { color: inherit; }
+.o_form_view .o_form_uri > span:first-child, .o_form_view .o_form_uri > span:first-child:hover { color: inherit; }
+/* avatars + search focus + login link leftovers */
+.o_avatar img, .o_user_avatar, .o_main_navbar .o_user_menu img { border-radius: 50%; }
+.o_searchview:focus-within, .o_searchview.o_searchview_focused { outline: none; box-shadow: 0 0 0 3px var(--grb-primary-ring); border-color: var(--grb-primary); }
+.o_searchview .o_searchview_input { box-shadow: none; outline: none; }
+.o_reset_password_link, .oe_login_form .o_login_auth a, .oe_login_form a.btn-link, .field-password a { color: var(--grb-primary-text) !important; }

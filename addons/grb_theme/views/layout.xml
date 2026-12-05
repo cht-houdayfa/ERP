@@ -1,0 +1,7 @@
+<odoo>
+  <template id="grb_layout" inherit_id="web.layout" name="GRB theme variables">
+    <xpath expr="//head" position="inside">
+      <style id="grb-theme-vars" t-out="request.env['res.company']._grb_theme_style()"/>
+    </xpath>
+  </template>
+</odoo>

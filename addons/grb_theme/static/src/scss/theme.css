@@ -117,7 +117,7 @@
   --NavBar-entry-backgroundColor--hover: var(--grb-on-primary-hover-bg);
   --NavBar-entry-backgroundColor--focus: var(--grb-on-primary-hover-bg);
   --NavBar-entry-backgroundColor--active: var(--grb-on-primary-active-bg);
-  position: relative; z-index: 3;
+  position: relative; z-index: 30;
 }
 .o_main_navbar .o_menu_brand,
 .o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
@@ -197,7 +197,7 @@
    already "sticky" in effect. Do NOT add position:sticky (breaks nested scroll). */
 .o_control_panel {
   background: var(--grb-n-0); border-block-end: 1px solid var(--grb-n-200);
-  box-shadow: var(--grb-shadow-1); position: relative; z-index: 2;
+  box-shadow: var(--grb-shadow-1); position: relative; z-index: 20;
 }
 .o_control_panel .o_breadcrumb, .o_control_panel .breadcrumb { font-size: var(--grb-fs-lg); }
 .o_control_panel .breadcrumb-item a { color: var(--grb-n-500); font-weight: var(--grb-fw-regular); }
@@ -508,3 +508,13 @@ body:has(.oe_login_form) img[src*="/web/binary/company_logo"], body:has(.oe_logi
 .o_searchview:focus-within, .o_searchview.o_searchview_focused { outline: none; box-shadow: 0 0 0 3px var(--grb-primary-ring); border-color: var(--grb-primary); }
 .o_searchview .o_searchview_input { box-shadow: none; outline: none; }
 .o_reset_password_link, .oe_login_form .o_login_auth a, .oe_login_form a.btn-link, .field-password a { color: var(--grb-primary-text) !important; }
+/* ---------- 100. MORE STOCK-PURPLE LEAKS (found by crawl) ---------- */
+.btn-link { --bs-btn-color: var(--grb-primary-text); --bs-btn-hover-color: var(--grb-primary-active); --bs-btn-active-color: var(--grb-primary-active); --bs-btn-focus-shadow-rgb: 0,0,0; color: var(--bs-btn-color); outline-color: var(--grb-primary-ring); }
+.btn-link:hover, .btn-link:active { color: var(--grb-primary-active); }
+.btn-outline-secondary { --bs-btn-border-color: var(--grb-n-300); border-color: var(--bs-btn-border-color); }
+.o_searchview_dropdown_toggler { border-color: var(--grb-n-300); }
+.text-primary { color: var(--grb-primary-text) !important; }
+.fa-star, .o_priority_star.fa-star { color: var(--grb-primary-text); }
+.o_searchview_facet .o_searchview_facet_label { background: var(--grb-primary); color: var(--grb-on-primary); }
+.o_searchview:focus-within + .o_searchview_dropdown_toggler { border-color: var(--grb-primary); }
+.o_base_settings_view .o_form_renderer .o_setting_container .settings_tab .selected { background-color: var(--grb-primary-soft-2); box-shadow: inset 2px 0 0 var(--grb-primary); color: var(--grb-primary-text); }

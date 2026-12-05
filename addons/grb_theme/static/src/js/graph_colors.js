@@ -45,6 +45,21 @@ function fix(data) {
 }
 patch(GraphRenderer.prototype, {
     getBarChartData() { return fix(super.getBarChartData(...arguments)); },
-    getLineChartData() { return fix(super.getLineChartData(...arguments)); },
+    getLineChartData() {
+        const data = super.getLineChartData(...arguments);
+        const rgb = brand();
+        // area fill = lightened series colour: tint the brand colour the same way
+        const stockLine = (data.datasets || []).map((ds) => recolor(ds.borderColor, [0, 0, 0]) !== ds.borderColor);
+        fix(data);
+        if (rgb) {
+            (data.datasets || []).forEach((ds, i) => {
+                if (stockLine[i]) {
+                    const [r, g, b] = shade(rgb, 0.5);
+                    ds.backgroundColor = `rgba(${r},${g},${b},0.6)`;
+                }
+            });
+        }
+        return data;
+    },
     getPieChartData() { return fix(super.getPieChartData(...arguments)); },
 });

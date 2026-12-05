@@ -7,7 +7,9 @@
     'depends': ['web', 'base_setup'],
     'data': ['views/layout.xml', 'views/res_company_views.xml'],
     'assets': {
-        'web.assets_backend': ['grb_theme/static/src/scss/theme.css', 'grb_theme/static/src/js/graph_colors.js'],
+        'web.assets_backend': ['grb_theme/static/src/scss/theme.css'],
+        'web.assets_backend_lazy': ['grb_theme/static/src/js/graph_colors.js'],
+        'spreadsheet.o_spreadsheet': ['grb_theme/static/src/js/spreadsheet_colors.js'],
         'web.assets_frontend': ['grb_theme/static/src/scss/theme.css'],
     },
     'installable': True,

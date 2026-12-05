@@ -518,3 +518,6 @@ body:has(.oe_login_form) img[src*="/web/binary/company_logo"], body:has(.oe_logi
 .o_searchview_facet .o_searchview_facet_label { background: var(--grb-primary); color: var(--grb-on-primary); }
 .o_searchview:focus-within + .o_searchview_dropdown_toggler { border-color: var(--grb-primary); }
 .o_base_settings_view .o_form_renderer .o_setting_container .settings_tab .selected { background-color: var(--grb-primary-soft-2); box-shadow: inset 2px 0 0 var(--grb-primary); color: var(--grb-primary-text); }
+/* list groups / search panel active item (dashboard selector, search panels) */
+.list-group { --list-group-active-bg: var(--grb-primary-soft-2); --list-group-active-color: var(--grb-primary-text); --list-group-active-border-color: transparent; }
+.o_search_panel_category_value.active, .o_search_panel .list-group-item.active { background-color: var(--grb-primary-soft-2); color: var(--grb-primary-text); font-weight: var(--grb-fw-semibold); }

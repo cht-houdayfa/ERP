@@ -2,7 +2,7 @@
 // docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp -e NODE_PATH=/app/node_modules -e GERANT_PW=.. -e COMMERCIAL_PW=.. \
 //   -v $PWD/ui:/app -v $PWD/ops:/ops:ro -w /app mcr.microsoft.com/playwright:v1.65.0-noble node /ops/demo_agrhimou_check.cjs
 const { chromium } = require('playwright');
-const HOST = 'agrhimou.grbsys.com', BASE = `https://${HOST}`;
+const HOST = 'demo.algharbtech.ma', BASE = `https://${HOST}`;
 const SH = '/app/screenshots/agrhimou';
 let failed = 0; const errs = [];
 async function step(n, f) { try { await f(); console.log('PASS', n); } catch (e) { failed++; console.log('FAIL', n, '-', String(e.message).split('\n').slice(0, 3).join(' | ')); } }

@@ -89,16 +89,20 @@ Le gérant suit ensuite l'activité sur les tableaux de bord, les factures impay
 
 ## Aperçu
 
-Captures d'écran de la démonstration (dossier `ui/screenshots/agrhimou/` du dépôt ; données de démonstration fictives) :
+Captures d'écran de la démonstration (dossier `docs/screenshots/` du dépôt ; données de démonstration fictives) :
 
 | Fichier | Ce que l'on y voit |
 |---|---|
-| `profile-dash.png` | Tableau de bord : indicateurs Devis, Commandes, Revenu, Commande moyenne, courbe des ventes mensuelles, meilleurs devis et meilleures commandes clients, montants en DH. |
-| `flow-5-paid.png` | Facture client au statut « Payé » : lignes de produits, TVA 20 % (valeur de démonstration), total en DH, devise MAD. |
-| `ar-d-home.png` | Liste des devis en **arabe, mise en page de droite à gauche**, avec statuts et totaux en DH. |
-| `m-quotations.png` | Liste des devis sur **mobile** : cartes lisibles avec client, montant et statut. |
+| `dashboard.jpg` | Tableau de bord : indicateurs Devis, Commandes, Revenu, Commande moyenne, courbe des ventes mensuelles, meilleurs devis et meilleures commandes clients, montants en DH. |
+| `quotations.jpg` | Liste des devis avec statuts, vendeurs et totaux en DH. |
+| `invoice-print.jpg` | Facture imprimable : lignes, TVA 20 %, total en DH et en toutes lettres, pied de page ICE / IF / RC / Patente. |
+| `purchase-orders.jpg` | Bons de commande fournisseurs avec statuts de facturation. |
+| `products.jpg`, `products-ar.jpg` | Catalogue de produits en français et en arabe. |
+| `crm.jpg` | Pipeline CRM en colonnes (Nouveau, Qualifié, Proposition, Gagné). |
+| `ar-quotations.jpg` | Liste des devis en **arabe, mise en page de droite à gauche**. |
+| `m-quotations.jpg` | Liste des devis sur **mobile** : cartes lisibles avec client, montant et statut. |
 
-> Ces images proviennent de la démonstration « Agrhimou », **société fictive**. Les noms de clients, les montants et les produits sont des exemples.
+> Ces images proviennent d'une démonstration en ligne (`https://demo.algharbtech.ma`) sur une société fictive (« Société Démo »). Les noms de clients, les montants et les produits sont des exemples.
 
 ---
 

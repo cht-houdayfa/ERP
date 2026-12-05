@@ -1,6 +1,6 @@
 // UI scenarios: full sales flow + purchase flow (Agrhimou demo), driven through the real Odoo backend UI.
 const { chromium } = require('playwright');
-const HOST = 'agrhimou.grbsys.com', BASE = `https://${HOST}`, SH = '/app/screenshots/agrhimou';
+const HOST = 'demo.algharbtech.ma', BASE = `https://${HOST}`, SH = '/app/screenshots/agrhimou';
 let failed = 0; const errs = [];
 let PG; async function step(n, f) { try { await f(); console.log('PASS', n); } catch (e) { failed++; try { await PG.screenshot({ path: SH + '/fail-' + n.replace(/\W+/g, '_') + '.png' }); } catch (_) {} console.log('FAIL', n, '-', String(e.message).split('\n').slice(0, 4).join(' | ')); } }
 async function m2o(p, field, text, scope = '') {

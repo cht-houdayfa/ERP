@@ -1,5 +1,5 @@
 # Demo ERP "Agrhimou" (Kénitra). Run on a clone of grb_template with sale/purchase/stock/crm installed:
-#   docker compose run --rm -T -e <passwords> odoo odoo shell -d agrhimou.grbsys.com --workers=0 < ops/demo_agrhimou_seed.py
+#   docker compose run --rm -T -e <passwords> odoo odoo shell -d demo.algharbtech.ma --workers=0 < ops/demo_agrhimou_seed.py
 # ALL company data, customers, suppliers, ICE/IF/RC/Patente, prices and taxes below are FICTIONAL demo values.
 import os, random, uuid, base64, io
 from datetime import datetime, timedelta, date
@@ -9,7 +9,7 @@ NOW = datetime.now().replace(microsecond=0)
 def dt(days_ago, hour=10): return (NOW - timedelta(days=days_ago)).replace(hour=hour, minute=random.randint(0, 59), second=0)
 
 company = env.company
-DOMAIN = 'agrhimou.grbsys.com'
+DOMAIN = 'demo.algharbtech.ma'
 ICE, IFN, RC, PAT = '001845726000071', '40235817', '18452', '25014936'
 legal_footer = f"ICE : {ICE} · IF : {IFN} · RC Kénitra : {RC} · Patente : {PAT}"
 
@@ -33,7 +33,7 @@ def make_logo():
 company.write({
     'name': 'Agrhimou', 'street': 'Zone industrielle, Route de Sidi Yahya', 'city': 'Kénitra', 'zip': '14000',
     'country_id': env.ref('base.ma').id, 'phone': '+212 5 37 00 00 00', 'email': 'contact@agrhimou.example.com',
-    'website': 'https://agrhimou.grbsys.com', 'vat': IFN, 'company_registry': ICE,
+    'website': 'https://demo.algharbtech.ma', 'vat': IFN, 'company_registry': ICE,
     'report_footer': legal_footer + ' · Capital 1 000 000 MAD (démo)',
     'logo': make_logo(), 'primary_color': '#1F6B3A', 'secondary_color': '#F4C430',
     'external_report_layout_id': env.ref('web.external_layout_standard').id,

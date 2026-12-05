@@ -1,8 +1,8 @@
 # Démo ERP « Agrhimou » (Kénitra) — scénario de présentation (15 min)
 
-**URL** : https://agrhimou.grbsys.com — base `agrhimou.grbsys.com` (clone de `grb_template`, aucun autre tenant touché).
-**Identifiants** : fichier `tenants/agrhimou.grbsys.com.credentials` (mode 600, hors dépôt de docs). Comptes : `gerant` (admin, FR), `commercial` (ventes, **arabe/RTL**), `magasinier` (stock + achats, FR).
-Régénérer : `ops/reset-password.sh agrhimou.grbsys.com <login>`.
+**URL** : https://demo.algharbtech.ma — base `demo.algharbtech.ma` (clone de `grb_template`, aucun autre tenant touché).
+**Identifiants** : fichier `tenants/demo.algharbtech.ma.credentials` (mode 600, hors dépôt de docs). Comptes : `gerant` (admin, FR), `commercial` (ventes, **arabe/RTL**), `magasinier` (stock + achats, FR).
+Régénérer : `ops/reset-password.sh demo.algharbtech.ma <login>`.
 
 > ⚠️ **Hypothèse** : aucune information publique n'a été trouvée sur la société « Agrhimou » (recherches web FR/AR sans résultat). L'activité de la démo — **distribution d'intrants et de matériel agricoles dans le Gharb** (engrais, semences, protection des cultures, irrigation, alimentation animale, petit matériel) — est **déduite** du lieu (Kénitra, capitale agricole du Gharb) ; à confirmer avec le client et à adapter.
 
@@ -29,7 +29,7 @@ Régénérer : `ops/reset-password.sh agrhimou.grbsys.com <login>`.
 7. **(2 min) Arabe + mobile** — se connecter avec `commercial` : interface **RTL**, produits en arabe ; ouvrir sur téléphone : menu ≡ (apps + sections), listes en cartes.
 8. **(2 min) Questions** : adaptation (champs, rapports, tarification, SMS/WhatsApp, e-facture), hébergement, formation.
 
-## Vérifié (Playwright, Chromium, https://agrhimou.grbsys.com)
+## Vérifié (Playwright, Chromium, https://demo.algharbtech.ma)
 Bureau 1366×850 (FR) : 10 vues clés sans erreur · parcours UI complet vente (devis→commande→livraison→facture→paiement) et achat (RFQ→réception→facture→paiement) · mobile 390×844 : listes sans débordement, menu ≡ · arabe `commercial` : `dir=rtl`, bureau + mobile · PDF facture : ICE/IF/RC/Patente, MAD, pas de « $ ».
 Scripts : `ops/demo_agrhimou_seed.py` (re-création complète), `ops/demo_agrhimou_check.cjs`, `ops/demo_agrhimou_flow.cjs`.
 **Non vérifié** : Safari/iOS réel, impression papier, tous les écrans de configuration, envoi d'e-mail/SMS (désactivés), performance sous charge.

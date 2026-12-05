@@ -14,3 +14,11 @@ Fichiers : addons/grb_business_profile, addons/grb_ai_gate, ops/erp_template_set
 Limites : valeurs comptables/fiscales = valeurs de démonstration à confirmer par un comptable ; la base grb_template
 (cafés) n'est pas modifiée ; ne pas faire `-u point_of_sale` sans réinstaller grb_business_profile (il remasque les menus).
 Les modèles par secteur (agricole, pièces auto, services…) restent à construire : seed de produits/catégories par secteur.
+
+## Pack de démonstration générique (optionnel)
+
+`ops/demo_pack_generic.py` ajoute, sur une base de démonstration uniquement (jamais sur le modèle), une société « Société Démo » avec 6 clients, 5 employés, 3 véhicules (entretien, assurance, compteur) et 7 rendez-vous. Il est rejouable sans doublons :
+
+```bash
+docker compose run --rm -T -e DEMO_NAME="Société Démo" odoo odoo shell -d <base> --workers=0 --no-http < ops/demo_pack_generic.py
+```

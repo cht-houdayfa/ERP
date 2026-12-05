@@ -14,6 +14,16 @@ for use, name in (('sale', 'TVA 20% (vente)'), ('purchase', 'TVA 20% (achat)')):
         Tax.search([('company_id', '=', company.id), ('type_tax_use', '=', use), ('amount', '=', 20)], limit=1)
     if t:
         t.write({'name': name, 'active': True})
+# Printed tax label + readable (dark) secondary colour for invoice labels; default brand colour.
+for t in Tax.search([('company_id', '=', company.id), ('name', 'in', ['TVA 20% (vente)', 'TVA 20% (achat)'])]):
+    t.invoice_label = 'TVA 20%'
+company.secondary_color = '#7A5200'
+company.primary_color = '#1D4ED8'          # neutral default; each tenant overrides it (provision-erp.sh --color)
+# Fleet: generic service types (no vehicles, no client data)
+ST = env['fleet.service.type']
+for n in ('Vidange et filtres', 'Pneumatiques', 'Visite technique', 'Réparation mécanique'):
+    if not ST.search_count([('name', '=', n)]):
+        ST.create({'name': n, 'category': 'service'})
 # No SMS popup on deliveries and no SMS gateway out of the box.
 for f in ('stock_move_sms_validation', 'stock_confirmation_sms'):
     if f in env['res.company']._fields:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create a new ERP client (database + subdomain) from grb_erp_template (generic company ERP, no restaurant/POS data).
 # Usage: provision-erp.sh <slug> "<Client name>" [--ice N] [--if N] [--rc N] [--patente N] [--city C] [--street S]
-#                    [--phone P] [--email E] [--tables N] [--no-menu] [--cashier LOGIN] [--base-domain D]
+#                    [--phone P] [--email E] [--tables N] [--no-menu] [--cashier LOGIN] [--base-domain D] [--color #RRGGBB]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SLUG="${1:?slug}"; NAME="${2:?client name}"; shift 2
@@ -10,7 +10,7 @@ while [ $# -gt 0 ]; do case "$1" in
   --ice) ICE="$2"; shift 2;; --if) IFN="$2"; shift 2;; --rc) RC="$2"; shift 2;; --patente) PAT="$2"; shift 2;;
   --city) CITY="$2"; shift 2;; --street) STREET="$2"; shift 2;; --phone) PHONE="$2"; shift 2;; --email) EMAIL="$2"; shift 2;;
   --tables) TABLES="$2"; shift 2;; --no-menu) MENU=0; shift;; --cashier) CASHIER="$2"; shift 2;;
-  --base-domain) BASE="$2"; shift 2;; --no-publish) NOPUB=1; shift;; *) echo "unknown option $1" >&2; exit 2;; esac; done
+  --base-domain) BASE="$2"; shift 2;; --color) COLOR="$2"; shift 2;; --no-publish) NOPUB=1; shift;; *) echo "unknown option $1" >&2; exit 2;; esac; done
 [[ "$SLUG" =~ ^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$ ]] || { echo "invalid slug (a-z, 0-9, -)" >&2; exit 2; }
 DOMAIN="$SLUG.$BASE"; DB="$DOMAIN"
 CADDYFILE=/home/deploy/vigilis/Caddyfile; CADDY=vigilis-caddy-1
@@ -27,7 +27,7 @@ docker compose exec -T odoo sh -c "[ -d /var/lib/odoo/.local/share/Odoo/filestor
 echo "[2/4] configuring client"
 docker compose run --rm -T -e CLIENT_NAME="$NAME" -e DOMAIN="$DOMAIN" -e ICE="$ICE" -e IF_NUM="$IFN" -e RC="$RC" -e PATENTE="$PAT" \
   -e CITY="$CITY" -e STREET="$STREET" -e PHONE="$PHONE" -e EMAIL="$EMAIL" -e TABLES="$TABLES" -e STARTER_MENU="$MENU" \
-  -e ADMIN_PW="$ADMIN_PW" -e ADMIN_LOGIN="${EMAIL:-admin}" -e CASHIER_LOGIN="$CASHIER" -e CASHIER_PW="$CASHIER_PW" \
+  -e BRAND_COLOR="$COLOR" -e ADMIN_PW="$ADMIN_PW" -e ADMIN_LOGIN="${EMAIL:-admin}" -e CASHIER_LOGIN="$CASHIER" -e CASHIER_PW="$CASHIER_PW" \
   odoo odoo shell -d "$DB" --workers=0 < ops/erp_tenant_setup.py 2>&1 | grep -E "TENANT OK|Traceback|Error" || { echo "setup failed" >&2; exit 1; }
 
 echo "[3/4] publishing https://$DOMAIN"

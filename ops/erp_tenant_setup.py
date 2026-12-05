@@ -11,6 +11,9 @@ legal = ' · '.join(x for x in (f"ICE: {E('ICE')}" if E('ICE') else '', f"IF: {E
                                f"RC: {E('RC')}" if E('RC') else '', f"Patente: {E('PATENTE')}" if E('PATENTE') else '') if x)
 if legal and 'report_footer' in company._fields:
     company.report_footer = legal
+import re
+if re.fullmatch(r'#[0-9a-fA-F]{6}', E('BRAND_COLOR') or ''):   # drives the whole grb_theme skin
+    company.primary_color = E('BRAND_COLOR')
 company.partner_id.write({'name': name})
 env.ref('base.partner_root').write({'name': name})
 env.cr.execute("""update ir_ui_menu set name = (select jsonb_object_agg(k, %s::text) from jsonb_object_keys(name) k)
